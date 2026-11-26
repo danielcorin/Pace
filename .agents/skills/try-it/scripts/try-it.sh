@@ -109,7 +109,18 @@ rmdir "$staging_dir"
 # macOS binds permission grants (TCC) to the code signature; a record left
 # by a differently signed copy silently blocks new permission prompts.
 # Same-signature updates keep their grants and must not be reset.
+# Grants are kept when the new copy satisfies the requirement they were stored under. Xcode can
+# write the same certificate's requirement differently, so a text comparison reset them needlessly.
+signature_changed=0
 if [[ -n "$old_requirement" && "$old_requirement" != "$new_requirement" ]]; then
+    old_requirement_file="$(mktemp "${TMPDIR:-/tmp}/try-it-requirement.XXXXXX")"
+    sed -n 's/^designated => //p' <<< "$old_requirement" > "$old_requirement_file"
+    if [[ ! -s "$old_requirement_file" ]] || ! codesign -v -R "$old_requirement_file" "$INSTALL_PATH" >/dev/null 2>&1; then
+        signature_changed=1
+    fi
+    rm -f "$old_requirement_file"
+fi
+if [[ "$signature_changed" -eq 1 ]]; then
     echo "Code signature changed; clearing stale permission records for $BUNDLE_ID..."
     for service in Accessibility PostEvent Microphone ScreenCapture; do
         tccutil reset "$service" "$BUNDLE_ID" >/dev/null 2>&1 || true
