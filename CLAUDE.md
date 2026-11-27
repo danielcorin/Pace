@@ -71,3 +71,17 @@ override with `--project` / `--scheme`.
 - Bump `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml`, regenerate,
   commit, then release. The release script asserts the committed version.
 - For a menu-bar/agent app with no Dock icon, set `INFOPLIST_KEY_LSUIElement` to `"YES"`.
+
+## Actions and platform gotchas
+- Action scripts run with the login-shell environment (`$SHELL -l -i`), since GUI apps lack Homebrew, mise, and
+  `~/.local/bin` on PATH. Child processes' TCC requests are attributed to Pace, which is why it carries Calendar
+  and Apple Events entitlements and usage strings.
+- Scripts run with cwd `$PACE_OUTPUT_DIR`, so staged input in the sibling `input/` folder is outside Claude's
+  working dirs: `claude -p` in an action needs `--add-dir "$PACE_INPUT_DIR"` (`--tools Read` alone gets denied).
+- Action runs are independent processes that outlive the panel and can be cancelled from it; results reach
+  history only when copied; sensitive input needs a second ⏎; actions that change things preview, then confirm.
+- Synthesized ⌘V pastes drop about half the time in Chromium browsers, so single-line snippet expansions are typed
+  rather than pasted.
+- A lone `NSHostingView` as a panel's `contentView` can exceed AppKit's per-view constraint-pass limit during
+  crossfades and crash; the HUD wraps it in a plain autoresizing container. Keep that wrapper.
+- Settings is a fixed 560×460 window whose tabs scroll (Dan's choice); don't re-propose resizing it.
