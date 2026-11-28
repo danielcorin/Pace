@@ -242,14 +242,14 @@ mise trust
 `mise exec --` loads the ignored `.env` and redacts its values from mise
 output. The file uses `APPLE_ID`, `APPLE_ID_PASSWORD`, `TEAM_ID`, and optionally
 `DEVELOPER_ID_APPLICATION`. On the first release, the script validates those
-values and stores the app-specific password in the `PaceNotary` Keychain
+values and stores the app-specific password in the `MacAppsNotary` Keychain
 profile. Later releases reuse that profile.
-`NOTARY_PROFILE` defaults to `PaceNotary`; the older `NOTARY_APPLE_ID`,
+`NOTARY_PROFILE` defaults to `MacAppsNotary`; the older `NOTARY_APPLE_ID`,
 `DEVELOPER_IDENTITY`, and `DEVELOPMENT_TEAM` names remain supported. You can
 also create the profile explicitly:
 
 ```sh
-mise exec -- scripts/publish-release.sh --setup-notary-profile PaceNotary
+mise exec -- scripts/publish-release.sh --setup-notary-profile MacAppsNotary
 ```
 
 Before a release, update `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in

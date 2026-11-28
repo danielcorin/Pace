@@ -58,7 +58,7 @@ mise exec -- scripts/publish-release.sh               # build a local signed/not
 mise exec -- scripts/publish-release.sh --publish     # + create the GitHub release
 ```
 Set up notarization once with
-`mise exec -- scripts/publish-release.sh --setup-notary-profile PaceNotary`, or
+`mise exec -- scripts/publish-release.sh --setup-notary-profile MacAppsNotary`, or
 put `APPLE_ID`, `APPLE_ID_PASSWORD`, and `TEAM_ID` in `.env` (see
 `.env.example`). `mise exec --` loads that ignored file and redacts its values
 from mise output. Secrets never touch git.
