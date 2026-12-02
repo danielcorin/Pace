@@ -5,6 +5,7 @@ import CryptoKit
 import Foundation
 import ImageIO
 import PaceCore
+import PermissionGuide
 import ServiceManagement
 import UniformTypeIdentifiers
 
@@ -74,7 +75,7 @@ final class AppModel: ObservableObject {
     private var configurationStamp: Date?
     private var hasLoadedConfiguration = false
     private let ocrService = OCRService()
-    private let accessibilityGuide = AccessibilityGuide()
+    private let accessibilityGuide = PermissionGuide()
     private let feedbackHUD = FeedbackHUD()
     private var monitor: ClipboardMonitor!
     private var expansionMonitor: SnippetExpansionMonitor!
@@ -831,7 +832,13 @@ final class AppModel: ObservableObject {
         // Current macOS refuses prompt-based registration ("Service
         // kTCCServiceAccessibility does not allow prompting"), so the guide
         // opens the pane and has the user drag Pace into its list.
-        accessibilityGuide.start { [weak self] in self?.refreshPermissions() }
+        accessibilityGuide.start(
+            .accessibility,
+            purpose: "This lets Pace paste into other apps.",
+            grantedMessage: "Pace can paste now",
+            isGranted: { AccessibilityPermission.isGranted },
+            onGranted: { [weak self] in self?.refreshPermissions() }
+        )
     }
 
     /// Shows a brief HUD below the menu bar. The text is also kept in

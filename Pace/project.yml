@@ -37,6 +37,9 @@ packages:
   TOML:
     url: https://github.com/mattt/swift-toml.git
     exactVersion: 2.0.0
+  # The drag-to-grant panel for Accessibility access, shared with my other apps.
+  PermissionGuide:
+    path: ../Packages/PermissionGuide
 
 targets:
   PaceCore:
@@ -63,6 +66,7 @@ targets:
         buildPhase: resources
     dependencies:
       - target: PaceCore
+      - package: PermissionGuide
       - target: PaceCLI
         embed: false
     settings:
