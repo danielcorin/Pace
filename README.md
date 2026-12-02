@@ -1,7 +1,7 @@
 # Pace
 
 <p align="center">
-  <img src="Sources/PaceApp/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="128" height="128" alt="Pace app icon">
+  <img src="Pace/Sources/PaceApp/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="128" height="128" alt="Pace app icon">
 </p>
 
 Pace is a private, local-first clipboard and snippet manager for macOS. It lives
@@ -185,9 +185,11 @@ encrypted and cannot be imported.
 
 ## Build
 
-The Xcode project is generated from `project.yml`; `*.xcodeproj` is not committed.
+The app is in the `Pace/` folder; `tools/` beside it holds build and release scripts shared
+with my other apps. Run the commands below from `Pace/`. The Xcode project is generated from
+`project.yml`; `*.xcodeproj` is not committed.
 
-1. Clone the repository.
+1. Clone the repository and `cd Pace`.
 2. Copy `Configuration/Local.xcconfig.example` to `Configuration/Local.xcconfig`.
 3. Set `DEVELOPMENT_TEAM` to your Apple Developer Team ID and choose a unique `PRODUCT_BUNDLE_IDENTIFIER`.
 4. Generate and build:

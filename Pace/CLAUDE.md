@@ -16,7 +16,7 @@ only the YAML is committed. `*.xcodeproj` is git-ignored and regenerated on dema
   `Local.xcconfig` which holds your `DEVELOPMENT_TEAM` and `PRODUCT_BUNDLE_IDENTIFIER`.
 - `scripts/publish-release.sh` — headless Developer ID archive → notarize → DMG/ZIP → GitHub release.
 - `scripts/generate-icons.swift` — draws the app icon + menu bar template icon into
-  `Sources/PaceApp/Assets.xcassets` (run `swift scripts/generate-icons.swift` from the repo root).
+  `Sources/PaceApp/Assets.xcassets` (run `swift scripts/generate-icons.swift` from this folder).
 
 ## Setup (once)
 ```sh
