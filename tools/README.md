@@ -12,7 +12,6 @@ still works from an app folder). Fix behavior here, never in a wrapper.
 | `automation/` | Generation and the gate for apps built on `Packages/AppAutomation` (see below) |
 | `test-cli-coverage.py` | Self-test for `verify-no-coverage.sh` (run it after changing that script) |
 | `public.sh` | Publishes a public app to its own repository: the app's folder, the packages it uses, and these tools (see below) |
-| `export-standalone.sh` | Copies `Packages/` and the tools a standalone (public) app repository needs, in the same layout |
 | `lib/macapp.sh` | Finds the app folder and loads its `app.conf` |
 | `lib/copy-checkout.sh` | A private, git-consistent copy of one app's checkout (gate runs, clean installs) |
 
