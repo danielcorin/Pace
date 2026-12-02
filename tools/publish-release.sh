@@ -242,15 +242,6 @@ prepare_github_release() {
     [[ "$HEAD_COMMIT" == "$upstream_commit" ]] || \
         fail "the current branch differs from $upstream; push or pull before publishing"
 
-    # A public app (app.conf: PUBLIC_REPO) is released from its own repository, where its
-    # source and tags live.
-    if [[ -n "${PUBLIC_REPO:-}" && -z "$GH_REPOSITORY" ]]; then
-        local origin_url
-        origin_url="$(git -C "$REPO_ROOT" remote get-url origin 2>/dev/null || true)"
-        [[ "$origin_url" == *"$PUBLIC_REPO"* ]] || \
-            fail "$APP_NAME is published to $PUBLIC_REPO; release it with tools/public.sh release $APP_NAME"
-    fi
-
     GH_ARGS=()
     if [[ -n "$GH_REPOSITORY" ]]; then
         GH_ARGS=(--repo "$GH_REPOSITORY")
@@ -691,6 +682,13 @@ esac
 
 TAG="${RELEASE_TAG_PREFIX-$APP_NAME-}v$VERSION"
 ensure_release_tree
+
+# A public app (app.conf: PUBLIC_REPO) is released from its own repository, where its source and
+# tags live.
+if [[ "$PUBLISH" -eq 1 && -n "${PUBLIC_REPO:-}" && -z "$GH_REPOSITORY" ]]; then
+    [[ "$(git -C "$REPO_ROOT" remote get-url origin 2>/dev/null || true)" == *"$PUBLIC_REPO"* ]] || \
+        fail "$APP_NAME is published to $PUBLIC_REPO; release it with tools/public.sh release $APP_NAME"
+fi
 
 if [[ "$PUBLISH" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
     prepare_github_release
