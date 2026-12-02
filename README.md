@@ -226,32 +226,17 @@ swift scripts/generate-icons.swift
 
 ## Publishing a release
 
-The release script reads the version, build number, bundle ID, and signing team
-from the resolved Pace app target. Signing details come from the release
-environment or the ignored `Configuration/Local.xcconfig`; no Apple
-credentials are stored in the repository. The workflow follows
-[Reco](https://github.com/danielcorin/Reco).
+The release script is `tools/publish-release.sh`, shared with my other apps;
+`scripts/publish-release.sh` runs it for Pace. It reads the version, build
+number, bundle ID, and signing team from the resolved Pace app target. Signing
+details come from the ignored `Configuration/Local.xcconfig`; no Apple
+credentials are stored in the repository.
 
-Copy the release environment template, fill in your Apple credentials and
-GitHub repository, then trust the mise configuration once:
-
-```sh
-cp .env.example .env
-$EDITOR .env
-mise trust
-```
-
-`mise exec --` loads the ignored `.env` and redacts its values from mise
-output. The file uses `APPLE_ID`, `APPLE_ID_PASSWORD`, `TEAM_ID`, and optionally
-`DEVELOPER_ID_APPLICATION`. On the first release, the script validates those
-values and stores the app-specific password in the `MacAppsNotary` Keychain
-profile. Later releases reuse that profile.
-`NOTARY_PROFILE` defaults to `MacAppsNotary`; the older `NOTARY_APPLE_ID`,
-`DEVELOPER_IDENTITY`, and `DEVELOPMENT_TEAM` names remain supported. You can
-also create the profile explicitly:
+Store your notarization credentials in the Keychain once. The command prompts
+for an app-specific password, so it never lands in a file or an argument:
 
 ```sh
-mise exec -- scripts/publish-release.sh --setup-notary-profile MacAppsNotary
+mise exec -- scripts/publish-release.sh --setup-notary-profile MacAppsNotary --apple-id you@example.com
 ```
 
 Before a release, update `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
@@ -263,18 +248,16 @@ mise exec -- scripts/publish-release.sh --publish    # build, notarize, and publ
 ```
 
 The publish command requires a clean branch synchronized with its upstream. It
-creates a universal archive, signs the app and embedded CLI with Developer ID,
-submits the app directly with the configured `notarytool` profile, staples and
-verifies it, creates ZIP and DMG artifacts, separately notarizes and staples
-the outer DMG, verifies SHA-256 checksums, and uploads all three artifacts to a
-GitHub Release. It then replaces `/Applications/Pace.app` with the verified app
-and launches it. This flow does not require an Apple account to be logged into
-Xcode.
+runs the unit tests, creates a universal archive, signs the app and embedded
+CLI with Developer ID, notarizes the app with the `notarytool` profile, staples
+and verifies it, creates ZIP, DMG, and dSYM artifacts, separately notarizes and
+staples the outer DMG, verifies SHA-256 checksums, and uploads the artifacts to
+a GitHub Release tagged `v<version>`. This flow does not require an Apple
+account to be logged into Xcode.
 
-Use `--skip-install` to leave the installed app untouched. Passing an existing
-notarized `.app` path skips the archive and app-notarization stages.
-`--skip-dmg-notarization` is an explicit exception for private testing and is
-not recommended for public releases.
+Passing an existing notarized `.app` path skips the test, archive, and
+app-notarization stages. `--skip-dmg-notarization` is an explicit exception for
+private testing and is not recommended for public releases.
 
 ## Privacy and permissions
 
