@@ -219,8 +219,10 @@ plist_array_contains() {
 ensure_release_tree() {
     local dirty
 
-    # Only this app and the shared tools/ matter; other apps' edits don't block its release.
-    dirty="$(git -C "$REPO_ROOT" status --porcelain --untracked-files=normal -- "$REPO_ROOT" "$TOOLS_DIR")"
+    # This app and the shared tools/ must be clean. They are separate repositories in the
+    # monorepo folder and one repository in a public app's own, so each is asked on its own.
+    dirty="$(git -C "$REPO_ROOT" status --porcelain --untracked-files=normal -- "$REPO_ROOT"
+        git -C "$TOOLS_DIR" status --porcelain --untracked-files=normal -- "$TOOLS_DIR")"
     if [[ -n "$dirty" && ( "$PUBLISH" -eq 1 || ( "$BUILD_FROM_SOURCE" -eq 1 && "$ALLOW_DIRTY" -eq 0 ) ) ]]; then
         printf '%s\n' "$dirty" >&2
         fail "the working tree must be clean; commit changes or use --allow-dirty for a non-publishing test build"
@@ -686,7 +688,8 @@ ensure_release_tree
 # A public app (app.conf: PUBLIC_REPO) is released from its own repository, where its source and
 # tags live.
 if [[ "$PUBLISH" -eq 1 && -n "${PUBLIC_REPO:-}" && -z "$GH_REPOSITORY" ]]; then
-    [[ "$(git -C "$REPO_ROOT" remote get-url origin 2>/dev/null || true)" == *"$PUBLIC_REPO"* ]] || \
+    origin_url="$(git -C "$REPO_ROOT" remote get-url origin 2>/dev/null || true)"
+    [[ "${origin_url%.git}" == *"/$PUBLIC_REPO" || "${origin_url%.git}" == *":$PUBLIC_REPO" ]] || \
         fail "$APP_NAME is published to $PUBLIC_REPO; release it with tools/public.sh release $APP_NAME"
 fi
 

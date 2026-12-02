@@ -8,7 +8,7 @@ still works from an app folder). Fix behavior here, never in a wrapper.
 | `publish-release.sh` | Developer ID archive, Xcode notarization, ZIP + notarized DMG + dSYMs, optional GitHub release |
 | `publish-testflight.sh` | iPhone Release archive, App Store export or App Store Connect upload |
 | `verify-no-coverage.sh` | Fails a build that carries LLVM coverage instrumentation |
-| `worktree.sh` | Per-app git worktrees (sparse: one app plus `tools/` and `Packages/`) |
+| `worktree.sh` | An app's git worktrees, in `<App>-worktrees/` beside it |
 | `automation/` | Generation and the gate for apps built on `Packages/AppAutomation` (see below) |
 | `test-cli-coverage.py` | Self-test for `verify-no-coverage.sh` (run it after changing that script) |
 | `public.sh` | Publishes a public app to its own repository: the app's folder, the packages it uses, and these tools (see below) |
@@ -71,9 +71,9 @@ Changing a shared package or script changes every app. `swift test` in each pack
 ## Releases
 
 - Tags are `<App>-v<version>`, since one repository holds every app.
-- The clean-tree check covers only the app and `tools/`, so other apps' edits don't block a release.
+- The clean-tree check covers the app's repository and `tools/`.
 - `--publish` requires the branch to match its upstream, and creates the GitHub release in the
-  monorepo's own repository unless `--repo`/`GH_REPO` names another.
+  app's own repository unless `--repo`/`GH_REPO` names another.
 - Unit tests run before archiving unless `--skip-tests` (schemes with no tests skip them).
 - An app entitled for CloudKit must export with only its container, in Production, with a
   Developer ID profile that authorizes it.
@@ -111,12 +111,12 @@ resolve there unchanged and it builds from a fresh clone. It is an output: all e
 - The tree comes from commits (`git archive`), so uncommitted edits and ignored files never go out.
 - `<App>/public-root/` becomes the public repository's root: `README.md`, `LICENSE`, `.gitignore`.
 - A file in the app's folder that should stay private is marked `export-ignore` in `<App>/.gitattributes`.
-- A commit that touches only the app's folder is published with its own message, so write those
-  for a public reader. Any other commit goes out with a neutral message.
+- Every commit in the app's repository is published with its own message, so write those for a
+  public reader. A change here in `tools/` or `Packages/` goes out with a neutral message.
 - Everything in this folder and in `Packages/` can be published. Keep both free of private
   names and details.
-- A pull request on the public repository is applied here with `git am` (the paths match) and
-  goes back out on the next push.
+- A pull request on the public repository is applied in the app's repository with `git am -p2`
+  (its paths carry the app's folder name in front) and goes back out on the next push.
 
 ## TestFlight
 
@@ -127,16 +127,18 @@ Export options: the app's `Configuration/TestFlightExport.plist`, else `testflig
 
 ## Worktrees
 
+Each app folder is its own repository, so a worktree holds one app. It lives in
+`<App>-worktrees/<name>` beside the app, where links named `tools` and `Packages` point at the
+shared folders, so `../tools` and `../Packages` resolve from a worktree as they do from the app.
+
 ```sh
-tools/worktree.sh new MyApp fix-sync     # ../macapps-monorepo-worktrees/MyApp-fix-sync on myapp/fix-sync
-tools/worktree.sh add-app MyApp-fix-sync OtherApp
+tools/worktree.sh new MyApp fix-sync     # MyApp-worktrees/fix-sync on a new branch fix-sync
 tools/worktree.sh list
-tools/worktree.sh remove MyApp-fix-sync  # refuses uncommitted work or an unmerged branch
-tools/worktree.sh includes               # regenerate the root .worktreeinclude
+tools/worktree.sh remove MyApp fix-sync  # refuses uncommitted work or an unmerged branch
+tools/worktree.sh setup MyApp            # the links and the app's .worktreeinclude (for a new app)
 ```
 
-A per-app worktree checks out one app (cone sparse checkout), so it costs that app's files, not
-the whole repository's. Ignored build inputs are APFS-cloned from the main checkout's app folder:
-`Configuration/Local.xcconfig`, `build*/SourcePackages`, and the paths in `<App>/.worktreeinclude`.
-Full-checkout worktrees made by other tools land in the same folder and clone the root
-`.worktreeinclude`, which `includes` generates from the same lists.
+Ignored build inputs are APFS-cloned from the app's main checkout: the paths in the app's
+`.worktreeinclude`, which always lists `Configuration/Local.xcconfig` and `build*/SourcePackages`.
+Worktrees made by other tools for the app's repository land in the same folder and read the same
+file. A worktree uses the shared `tools/` and `Packages/` as they are now; there is one copy.
